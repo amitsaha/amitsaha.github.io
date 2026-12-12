@@ -2,20 +2,23 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://echorand.me/posts/non-duality-software-writing/</loc>
+    <lastmod>2026-12-12T11:07:19+11:00</lastmod>
+  </url><url>
     <loc>https://echorand.me/categories/</loc>
-    <lastmod>2026-11-10T07:07:23+00:00</lastmod>
+    <lastmod>2026-12-12T11:07:19+11:00</lastmod>
   </url><url>
     <loc>https://echorand.me/</loc>
-    <lastmod>2026-11-10T07:07:23+00:00</lastmod>
+    <lastmod>2026-12-12T11:07:19+11:00</lastmod>
+  </url><url>
+    <loc>https://echorand.me/posts/</loc>
+    <lastmod>2026-12-12T11:07:19+11:00</lastmod>
+  </url><url>
+    <loc>https://echorand.me/categories/software/</loc>
+    <lastmod>2026-12-12T11:07:19+11:00</lastmod>
   </url><url>
     <loc>https://echorand.me/posts/git-commit-local-llm/</loc>
     <lastmod>2026-11-02T15:22:44+11:00</lastmod>
-  </url><url>
-    <loc>https://echorand.me/posts/</loc>
-    <lastmod>2026-11-10T07:07:23+00:00</lastmod>
-  </url><url>
-    <loc>https://echorand.me/categories/software/</loc>
-    <lastmod>2026-11-10T07:07:23+00:00</lastmod>
   </url><url>
     <loc>https://echorand.me/posts/technology-and-greed/</loc>
     <lastmod>2026-10-30T09:58:22+11:00</lastmod>
@@ -42,7 +45,7 @@
     <lastmod>2025-08-27T07:23:57+10:00</lastmod>
   </url><url>
     <loc>https://echorand.me/about/</loc>
-    <lastmod>2026-10-30T10:02:34+11:00</lastmod>
+    <lastmod>2026-12-12T11:07:19+11:00</lastmod>
   </url><url>
     <loc>https://echorand.me/posts/downloading-mimic-cxr-jpg/</loc>
     <lastmod>2024-07-14T13:15:12+10:00</lastmod>
@@ -446,9 +449,6 @@
     <loc>https://echorand.me/posts/early-stopping-demo-with-neural-network-pytorch/</loc>
     <lastmod>2026-06-03T07:59:06+10:00</lastmod>
   </url><url>
-    <loc>https://echorand.me/llm-based-decision-making/</loc>
-    <lastmod>2026-10-16T00:44:57+11:00</lastmod>
-  </url><url>
     <loc>https://echorand.me/admin/</loc>
     <lastmod>2021-09-16T09:50:46+10:00</lastmod>
   </url><url>
@@ -459,8 +459,5 @@
   </url><url>
     <loc>https://echorand.me/talks/</loc>
     <lastmod>2026-06-30T14:18:48+10:00</lastmod>
-  </url><url>
-    <loc>https://echorand.me/tiny-llm/</loc>
-    <lastmod>2026-10-16T00:44:57+11:00</lastmod>
   </url>
 </urlset>
