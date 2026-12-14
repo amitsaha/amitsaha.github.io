@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -15,7 +16,7 @@
             --accent: #e0a85c;
         }
 
-        * { box-sizing: border-box; }
+        \* { box-sizing: border-box; }
 
         body {
             display: flex;
@@ -53,7 +54,7 @@
 
         .screen.active { display: flex; }
 
-        /* ---------- Upload / Editor ---------- */
+        /\* ---------- Upload / Editor ---------- \*/
         .dropzone {
             width: 100%;
             border: 2px dashed #555;
@@ -170,7 +171,7 @@
 
         .empty-hint { color: #777; margin-top: 24px; font-style: italic; }
 
-        /* ---------- Book ---------- */
+        /\* ---------- Book ---------- \*/
         .book-container { perspective: 1500px; position: relative; margin-top: 20px; }
 
         .book {
@@ -272,18 +273,18 @@
         <p class="subtitle">Upload photos, arrange them, add captions — then flip through your book. All stays on your device.</p>
 
         <div class="dropzone" id="dropzone">
-            <div class="dz-icon">&#128247;</div>
+            <div class="dz-icon">\📷</div>
             <p><strong>Add photos to your book</strong></p>
-            <p>Drag &amp; drop images here, or <span class="browse">click to browse</span></p>
-            <p style="font-size:.75rem;color:#777;">JPG, PNG, WebP, GIF &mdash; any number of files</p>
-            <input type="file" id="fileInput" accept="image/*" multiple hidden>
+            <p>Drag \& drop images here, or <span class="browse">click to browse</span></p>
+            <p style="font-size:.75rem;color:#777;">JPG, PNG, WebP, GIF \— any number of files</p>
+            <input type="file" id="fileInput" accept="image/\*" multiple hidden>
         </div>
 
         <div class="grid" id="grid"></div>
         <p class="empty-hint" id="emptyHint">No photos yet. Add some to begin.</p>
 
         <div class="actions">
-            <button class="primary" id="buildBtn" disabled>Create My Photobook &rarr;</button>
+            <button class="primary" id="buildBtn" disabled>Create My Photobook \→</button>
         </div>
     </div>
 
@@ -295,13 +296,13 @@
         </div>
 
         <div class="controls">
-            <button class="ghost" id="backBtn">&larr; Edit Photos</button>
+            <button class="ghost" id="backBtn">\← Edit Photos</button>
             <button id="prevBtn">Previous</button>
             <button id="nextBtn">Next</button>
         </div>
 
         <div class="controls" style="margin-top:16px;">
-            <button class="primary" id="downloadBtn">&darr; Download Photobook (.html)</button>
+            <button class="primary" id="downloadBtn">\↓ Download Photobook (.html)</button>
         </div>
     </div>
 
@@ -324,6 +325,8 @@
         const prevBtn      = document.getElementById('prevBtn');
         const nextBtn      = document.getElementById('nextBtn');
         const lightbox     = document.getElementById('lightbox');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const downloadSvgBtn = document.getElementById('downloadSvgBtn');
 
         // ---------- Upload handling ----------
         // Guard against the programmatic click bubbling back up and re-opening the dialog
@@ -356,7 +359,7 @@
                 if (!file.type.startsWith('image/')) return;
                 photos.push({
                     url: URL.createObjectURL(file),
-                    caption: file.name.replace(/\.[^./\\]+$/, '').replace(/[_-]+/g, ' '),
+                    caption: file.name.replace(/\.[^./\\\\]+$/, '').replace(/[\_-]+/g, ' '),
                     file: file
                 });
             });
@@ -514,6 +517,126 @@
             prevBtn.disabled = currentPage === 0;
             nextBtn.disabled = currentPage === photos.length - 1;
         }
+
+
+        // ---------- Self-contained exports ----------
+        function downloadBlob(blob, filename) {
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        async function getEmbeddedPhotos() {
+            return Promise.all(photos.map(async (photo) => ({
+                src: await fileToDataUrl(photo.file),
+                caption: photo.caption || 'Photobook'
+            })));
+        }
+
+        function buildStandaloneHtml(items) {
+            const safeItems = JSON.stringify(items).replace(/</g, '\\u003c');
+            return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Photobook</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#1a1a1a;color:#fff;
+font-family:Georgia,serif;display:flex;flex-direction:column;align-items:center;padding:24px}
+h1{font-weight:400}.book-wrap{perspective:1500px;margin:24px auto}
+.book{position:relative;width:min(600px,82vw);height:min(850px,112vw);transform-style:preserve-3d}
+.page{position:absolute;inset:0;transform-origin:left;transform-style:preserve-3d;
+transition:transform .8s cubic-bezier(.645,.045,.355,1);background:#fff;border-radius:0 5px 5px 0;
+box-shadow:0 5px 15px #0005;overflow:hidden}
+.page img{width:100%;height:90%;object-fit:contain;background:#fff;display:block}
+.caption{height:10%;display:flex;align-items:center;justify-content:center;padding:12px;color:#333;text-align:center}
+.controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+button{padding:12px 22px;border:0;border-radius:5px;cursor:pointer;font: bold 1rem Georgia}
+button:disabled{opacity:.35;cursor:not-allowed}.number{position:absolute;bottom:8px;right:10px;color:#999;font:12px Arial}
+</style></head><body><h1>My Photobook</h1>
+<div class="book-wrap"><div class="book" id="book"></div></div>
+<div class="controls"><button id="prev">Previous</button><button id="next">Next</button></div>
+<script>
+const items=${safeItems};let current=0;const book=document.getElementById('book');
+items.forEach((item,i)=>{const page=document.createElement('section');page.className='page';
+page.style.zIndex=items.length-i;const img=document.createElement('img');img.src=item.src;img.alt=item.caption;
+const caption=document.createElement('div');caption.className='caption';caption.textContent=item.caption;
+const num=document.createElement('span');num.className='number';num.textContent=i+1;
+page.append(img,caption,num);book.append(page)});
+const pages=[...document.querySelectorAll('.page')];
+function update(){pages.forEach((p,i)=>{p.style.transform=i<current?'rotateY(-180deg)':'rotateY(0deg)';
+p.style.zIndex=i<current?i+1:pages.length-i});
+document.getElementById('prev').disabled=current===0;
+document.getElementById('next').disabled=current===pages.length-1}
+document.getElementById('prev').onclick=()=>{if(current>0){current--;update()}};
+document.getElementById('next').onclick=()=>{if(current<pages.length-1){current++;update()}};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')document.getElementById('prev').click();
+if(e.key==='ArrowRight')document.getElementById('next').click()});update();
+<\/script></body></html>`;
+        }
+
+        function buildStandaloneSvg(items) {
+            const esc = value => String(value).replace(/[&<>"']/g, c =>
+                ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+            const width = 900, height = 1200;
+            const pages = items.map((item, i) => {
+                const href = esc(item.src), caption = esc(item.caption);
+                return `<g id="page-${i+1}" visibility="${i===0?'visible':'hidden'}">
+<rect x="35" y="35" width="830" height="1130" rx="16" fill="#fff" stroke="#d8c7ad" stroke-width="8"/>
+<image href="${href}" x="75" y="75" width="750" height="930" preserveAspectRatio="xMidYMid meet"/>
+<text x="450" y="1065" text-anchor="middle" font-family="Georgia,serif" font-size="30" fill="#333">${caption}</text>
+<text x="820" y="1125" text-anchor="end" font-family="Arial,sans-serif" font-size="18" fill="#888">${i+1} / ${items.length}</text>
+</g>`;
+            }).join('\n');
+            const links = items.map((_,i) =>
+                `<a href="#page-${i+1}"><text x="${450+(i-(items.length-1)/2)*34}" y="1185" text-anchor="middle" font-size="20" fill="#fff">${i+1}</text></a>`
+            ).join('');
+            // SVG is a portable single-file album. Page links use SVG fragment navigation.
+            return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+<rect width="100%" height="100%" fill="#242424"/>
+<text x="450" y="25" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#fff">My Photobook</text>
+${pages}
+<g>${links}</g>
+</svg>`;
+        }
+
+        downloadBtn.addEventListener('click', async () => {
+            if (!photos.length) return;
+            downloadBtn.disabled = true;
+            downloadBtn.textContent = 'Preparing download…';
+            try {
+                const items = await getEmbeddedPhotos();
+                downloadBlob(new Blob([buildStandaloneHtml(items)], {type:'text/html;charset=utf-8'}),
+                    'my-photobook.html');
+            } catch (error) {
+                alert('Could not prepare the photobook download. Please try again.');
+                console.error(error);
+            } finally {
+                downloadBtn.disabled = false;
+                downloadBtn.innerHTML = '&darr; Download Flipbook (.html)';
+            }
+        });
+
+        downloadSvgBtn.addEventListener('click', async () => {
+            if (!photos.length) return;
+            downloadSvgBtn.disabled = true;
+            downloadSvgBtn.textContent = 'Preparing SVG…';
+            try {
+                const items = await getEmbeddedPhotos();
+                downloadBlob(new Blob([buildStandaloneSvg(items)], {type:'image/svg+xml;charset=utf-8'}),
+                    'my-photobook.svg');
+            } catch (error) {
+                alert('Could not prepare the SVG album. Please try again.');
+                console.error(error);
+            } finally {
+                downloadSvgBtn.disabled = false;
+                downloadSvgBtn.innerHTML = '&darr; Download Album (.svg)';
+            }
+        });
 
         // ---------- Wire up ----------
         buildBtn.addEventListener('click', () => {
