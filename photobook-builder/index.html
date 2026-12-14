@@ -301,8 +301,10 @@
             <button id="nextBtn">Next</button>
         </div>
 
-        <div class="controls" style="margin-top:16px;">
-            <button class="primary" id="downloadBtn">\↓ Download Photobook (.html)</button>
+        <div class="controls" style="margin-top:16px; flex-wrap:wrap;">
+            <button class="primary" id="downloadBtn">\↓ Download Flipbook (.html)</button>
+            <button id="downloadSvgBtn">\↓ Download Album (.svg)</button>
+            <button id="downloadPdfBtn">\↓ Download PDF</button>
         </div>
     </div>
 
@@ -327,6 +329,7 @@
         const lightbox     = document.getElementById('lightbox');
         const downloadBtn = document.getElementById('downloadBtn');
         const downloadSvgBtn = document.getElementById('downloadSvgBtn');
+        const downloadPdfBtn = document.getElementById('downloadPdfBtn');
 
         // ---------- Upload handling ----------
         // Guard against the programmatic click bubbling back up and re-opening the dialog
@@ -579,6 +582,44 @@ if(e.key==='ArrowRight')document.getElementById('next').click()});update();
 <\/script></body></html>`;
         }
 
+        // Build a print-ready document. The browser's native print dialog performs PDF export.
+        function buildPrintDocument(items) {
+            const pages = items.map((item, index) => `
+                <section class="sheet">
+                    <div class="photo-frame"><img src="${item.src}" alt="${escapeHtml(item.caption)}"></div>
+                    <div class="caption">${escapeHtml(item.caption)}</div>
+                    <div class="page-number">${index + 1} / ${items.length}</div>
+                </section>`).join('');
+
+            return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Photobook</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#eee;color:#222;font-family:Georgia,serif}
+.toolbar{position:sticky;top:0;z-index:2;padding:12px;text-align:center;background:#242424;color:#fff;font:14px Arial,sans-serif}
+.toolbar button{padding:10px 18px;border:0;border-radius:4px;background:#e0a85c;color:#20140a;font-weight:bold;cursor:pointer}
+.sheet{position:relative;width:210mm;height:297mm;margin:18px auto;padding:14mm 14mm 17mm;background:#fff;display:flex;flex-direction:column;break-after:page;page-break-after:always;overflow:hidden}
+.sheet:last-child{break-after:auto;page-break-after:auto}
+.photo-frame{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.photo-frame img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.caption{min-height:18mm;padding:7mm 4mm 2mm;text-align:center;font-size:12pt;overflow-wrap:anywhere}
+.page-number{position:absolute;bottom:7mm;right:14mm;color:#888;font:9pt Arial,sans-serif}
+@page{size:A4 portrait;margin:0}
+@media print{html,body{background:#fff}.toolbar{display:none}.sheet{margin:0;box-shadow:none}}
+</style></head><body>
+<div class="toolbar">Choose <strong>Save as PDF</strong> in the print destination. <button onclick="window.print()">Print / Save as PDF</button></div>
+${pages}
+<script>
+window.addEventListener('load', async () => {
+  const imgs = Array.from(document.images);
+  await Promise.all(imgs.map(img => img.decode ? img.decode().catch(() => {}) : new Promise(resolve => { if (img.complete) resolve(); else { img.onload=resolve; img.onerror=resolve; } })));
+  setTimeout(() => window.print(), 250);
+});
+<\/script></body></html>`;
+        }
+
         function buildStandaloneSvg(items) {
             const esc = value => String(value).replace(/[&<>"']/g, c =>
                 ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
@@ -621,22 +662,51 @@ ${pages}
             }
         });
 
-        downloadSvgBtn.addEventListener('click', async () => {
+        downloadPdfBtn.addEventListener('click', async () => {
             if (!photos.length) return;
-            downloadSvgBtn.disabled = true;
-            downloadSvgBtn.textContent = 'Preparing SVG…';
+            // Open synchronously within the click gesture to avoid popup blockers.
+            const printWindow = window.open('', '_blank');
+            if (!printWindow) {
+                alert('Please allow pop-ups for this page to create your PDF.');
+                return;
+            }
+            downloadPdfBtn.disabled = true;
+            downloadPdfBtn.textContent = 'Preparing PDF…';
             try {
                 const items = await getEmbeddedPhotos();
-                downloadBlob(new Blob([buildStandaloneSvg(items)], {type:'image/svg+xml;charset=utf-8'}),
-                    'my-photobook.svg');
+                printWindow.document.open();
+                printWindow.document.write(buildPrintDocument(items));
+                printWindow.document.close();
             } catch (error) {
-                alert('Could not prepare the SVG album. Please try again.');
+                printWindow.close();
+                alert('Could not prepare the PDF. Please try again.');
                 console.error(error);
             } finally {
-                downloadSvgBtn.disabled = false;
-                downloadSvgBtn.innerHTML = '&darr; Download Album (.svg)';
+                downloadPdfBtn.disabled = false;
+                downloadPdfBtn.innerHTML = '&darr; Download PDF';
             }
         });
+
+        // The SVG export button may be absent in older/custom page markup.
+        // Guard the binding so the rest of the photobook still works.
+        if (downloadSvgBtn) {
+            downloadSvgBtn.addEventListener('click', async () => {
+                if (!photos.length) return;
+                downloadSvgBtn.disabled = true;
+                downloadSvgBtn.textContent = 'Preparing SVG…';
+                try {
+                    const items = await getEmbeddedPhotos();
+                    downloadBlob(new Blob([buildStandaloneSvg(items)], {type:'image/svg+xml;charset=utf-8'}),
+                        'my-photobook.svg');
+                } catch (error) {
+                    alert('Could not prepare the SVG album. Please try again.');
+                    console.error(error);
+                } finally {
+                    downloadSvgBtn.disabled = false;
+                    downloadSvgBtn.innerHTML = '&darr; Download Album (.svg)';
+                }
+            });
+        }
 
         // ---------- Wire up ----------
         buildBtn.addEventListener('click', () => {
