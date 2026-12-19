@@ -2,19 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://echorand.me/posts/non-duality-with-ai-tools/</loc>
-    <lastmod>2026-12-12T11:23:30+11:00</lastmod>
-  </url><url>
     <loc>https://echorand.me/categories/</loc>
-    <lastmod>2026-12-12T11:23:30+11:00</lastmod>
+    <lastmod>2026-12-20T08:23:30+11:00</lastmod>
   </url><url>
     <loc>https://echorand.me/</loc>
-    <lastmod>2026-12-12T11:23:30+11:00</lastmod>
+    <lastmod>2026-12-20T08:23:30+11:00</lastmod>
+  </url><url>
+    <loc>https://echorand.me/posts/edward-snowden-emperor-new-clothes/</loc>
+    <lastmod>2026-12-20T08:23:30+11:00</lastmod>
   </url><url>
     <loc>https://echorand.me/posts/</loc>
-    <lastmod>2026-12-12T11:23:30+11:00</lastmod>
+    <lastmod>2026-12-20T08:23:30+11:00</lastmod>
   </url><url>
     <loc>https://echorand.me/categories/software/</loc>
+    <lastmod>2026-12-20T08:23:30+11:00</lastmod>
+  </url><url>
+    <loc>https://echorand.me/posts/non-duality-with-ai-tools/</loc>
     <lastmod>2026-12-12T11:23:30+11:00</lastmod>
   </url><url>
     <loc>https://echorand.me/posts/git-commit-local-llm/</loc>
