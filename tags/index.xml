@@ -1640,6 +1640,20 @@ I have also updated the Fedora Scientific Guide to reflect the changes.</descrip
     
     <item>
       <title></title>
+      <link>https://echorand.me/posts/bootstrapping-duplicates/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      
+      <guid>https://echorand.me/posts/bootstrapping-duplicates/</guid>
+      <description>Setup You have n rows and make n independent draws, each uniformly over the n rows. Focus on one particular row, say row 5.
+Probability row 5 is missed One draw misses row 5 with probability (n-1)/n. Draws are independent, so over all n draws: $$P(\text{row 5 never drawn}) = \left(\frac{n-1}{n}\right)^n = \left(1 - \frac{1}{n}\right)^n$$
+By the standard limit $\lim_{n\to\infty}(1 - 1/n)^n = e^{-1}$: $$P(\text{missed}) \to \frac{1}{e} \approx 0.368$$
+Flip it around By symmetry this is the same for every row, so:</description>
+    </item>
+    
+    
+    
+    <item>
+      <title></title>
       <link>https://echorand.me/posts/early-stopping-demo-with-neural-network-pytorch/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       

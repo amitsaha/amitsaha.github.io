@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="echo $RANDOM. Exploring Software and writing about it.">
+    
+    <link rel="shortcut icon" href="https://echorand.me/favicon.ico">
+    
+    <link rel="stylesheet" href="/css/style.min.css">
+
+    <title></title>
+</head>
+<body><header id="banner">
+    <h2><a href="https://echorand.me">Explorations - computing, research, etc.</a></h2>
+    <nav>
+        <ul>
+            <li><a href="/about" title="">About</a></li><li><a href="/posts" title="">Posts</a></li><li><a href="/writings-trainings" title="">Publications and Trainings</a></li><li><a href="/talks" title="">Talks</a></li><li><a href="/categories" title="">Categories</a></li><li><a href="/index.xml" title="">Subscribe (RSS)</a></li>
+        </ul>
+    </nav>
+</header>
+<main id="content">
+<article>
+    <header id="post-header">
+        <h1></h1></header><h2 id="setup">Setup</h2>
+<p>You have <code>n</code> rows and make <code>n</code> independent draws, each uniformly over the <code>n</code> rows. Focus on one particular row, say row 5.</p>
+<h2 id="probability-row-5-is-missed">Probability row 5 is <em>missed</em></h2>
+<ul>
+<li>One draw misses row 5 with probability <code>(n-1)/n</code>.</li>
+<li>Draws are independent, so over all <code>n</code> draws:</li>
+</ul>
+<p>$$P(\text{row 5 never drawn}) = \left(\frac{n-1}{n}\right)^n = \left(1 - \frac{1}{n}\right)^n$$</p>
+<ul>
+<li>By the standard limit $\lim_{n\to\infty}(1 - 1/n)^n = e^{-1}$:</li>
+</ul>
+<p>$$P(\text{missed}) \to \frac{1}{e} \approx 0.368$$</p>
+<h2 id="flip-it-around">Flip it around</h2>
+<p>By symmetry this is the same for every row, so:</p>
+<p>$$P(\text{a row appears at least once}) \to 1 - \frac{1}{e} \approx 0.632$$</p>
+<p>and the expected number of distinct rows in a draw is</p>
+<p>$$E[\text{distinct}] = n\left(1 - \frac{1}{n}\right)^n \to \left(1 - \frac{1}{e}\right) n \approx 0.632,n$$</p>
+<p>That&rsquo;s where the &ldquo;about 63% distinct rows&rdquo; figure comes from. The flip side: the expected number of <em>duplicate</em> observations (draws that copy a row already present) is $n - 0.632n = n/e \approx 0.368n$.</p>
+<h2 id="the-distribution-of-copy-counts-nice-bonus">The distribution of copy counts (nice bonus)</h2>
+<p>The number of copies of a given row is $\text{Binomial}(n, 1/n)$ — you get on average exactly 1 copy (n draws spread over n rows), and as $n \to \infty$ this converges to $\text{Poisson}(1)$:</p>
+<p>$$P(\text{exactly } k \text{ copies}) \to \frac{e^{-1}}{k!}$$</p>
+<p>so roughly: 37% of rows appear 0 times, 37% appear 1 time, 18% appear 2 times, 9% appear 3 times, and so on.</p>
+<h2 id="quick-concrete-check">Quick concrete check</h2>
+<p>For <code>n = 1000</code>: $(0.999)^{1000} \approx e^{-1.0005} \approx 0.368$ — so a draw contains ~632 distinct rows, ~368 duplicate observations, and the limit is already essentially reached. The approximation is excellent even for <code>n = 100</code> ($0.99^{100} \approx 0.366$).</p>
+<p>One implication worth noting for your file: even though ~37% of rows are absent from any given draw, each draw still has <em>exactly</em> <code>n</code> rows total — the missing mass is replaced by duplicates. That&rsquo;s why each draw is a full-size pseudo-dataset rather than a random subset.</p>
+</article>
+<footer id="footer">
+    Post managed in a <a href="https://github.com/amitsaha/echorand.me">git repo</a> | <a href="https://github.com/amitsaha/echorand.me/commit/68d00eff2beda8f6a341592fc246680865c24c48">Last Commit on this post </a>
+  | <a href="https://github.com/amitsaha/echorand.me/edit/master/content/posts/bootstrapping-duplicates.md">Edit post</a>
+    <p>
+    Blog managed via <a href="https://gohugo.io/">Hugo</a> and using a modified version of the <a href="https://themes.gohugo.io/etch/">Etch</a> theme.
+    </p>  
+</footer>
+
+        </main><footer id="footer">
+    
+</footer>
+</body>
+</html>
