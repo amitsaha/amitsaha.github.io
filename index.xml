@@ -6,9 +6,21 @@
     <description>Recent content on Explorations - computing, research, etc.</description>
     <generator>Hugo -- gohugo.io</generator>
     <language>en-us</language>
-    <lastBuildDate>Sat, 19 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 00:00:00 +0000</lastBuildDate>
     
 	<atom:link href="https://echorand.me/index.xml" rel="self" type="application/rss+xml" />
+    
+    
+    
+    <item>
+      <title>Writing for 20 years</title>
+      <link>https://echorand.me/posts/on-writing/</link>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      
+      <guid>https://echorand.me/posts/on-writing/</guid>
+      <description>My first public writing published elsewhere was in Linux Gazette in 2006 - 20 years back. Thanks Ben for the break.
+My first article was on writing a packet sniffer in C. As you will see when you visit the article, the article was removed because somebody had reported (i know who it was; there was no reason to hide) that I had verbatim copied texts from the original source I actually learned to write a packet sniffer.</description>
+    </item>
     
     
     
